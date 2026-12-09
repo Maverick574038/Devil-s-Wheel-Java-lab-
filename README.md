@@ -39,7 +39,7 @@ find src/main/java -name '*.java' -exec javac --release 17 -encoding UTF-8 -d ta
 - `AiStrategy` 接收电脑视角的只读快照。界面通过 `GameApi` 读取真人视角，合法动作只在该观察者的行动回合提供。
 - `GameControllerTest` 用固定弹序完成 2:0 和 2:1 的比赛，并验证重新装填、非法操作和电脑单步。道具与战绩随后接入，当前战绩接口返回空列表。
 
-## 周羿的开发顺序
+## Maverick的开发顺序
 
 | 阶段 | 工作 | 验收条件 |
 | --- | --- | --- |
