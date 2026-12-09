@@ -1,7 +1,7 @@
 # Devil-s-Wheel-Java-lab-
 project for java course's final exam, aiming at mimicking the interesting game.
 
-当前工程按团队开发规范 V1.1 建立。M0 已提供公共接口、只读数据类和游戏参数。此版本供组员基于统一接口开始开发。
+当前工程按团队开发规范 V1.1 建立。M0 已提供公共接口、只读数据类和游戏参数。M1 无道具对局核心已经用固定弹序和测试电脑跑完整场比赛。
 
 ## 构建
 
@@ -18,7 +18,7 @@ mkdir -p target/classes
 find src/main/java -name '*.java' -exec javac --release 17 -encoding UTF-8 -d target/classes {} +
 ```
 
-M0 的 14 个 Java 源文件已按 Java 17 目标编译，项目可通过 Maven 打包。游戏启动入口在联调阶段接入。
+本机已用 Temurin JDK 21 按 Java 17 目标完成编译、9 项规则测试和 Maven 打包。用 `mvn test` 可单独重跑测试。游戏启动入口在联调阶段接入。
 
 ## 公共接口
 
@@ -31,6 +31,13 @@ M0 的 14 个 Java 源文件已按 Java 17 目标编译，项目可通过 Maven 
 | `RecordRepository` | 核心通过该接口保存和读取战绩。 |
 | `ItemContext` | 核心准备道具数量、生命和弹药等条件供道具服务校验。 |
 | `GameConfig` | 核心与弹药道具模块共用生命、伤害、装填、道具和赛制参数。 |
+
+## M1 核心与接入
+
+- `GameController` 实现 `GameApi`，负责校验动作、处理伤害、决定行动方和结算。内部的 `Player` 保存生命和胜局数，`GameState` 管理比赛阶段、先手和公开日志。
+- `new GameController(magazine, aiStrategy)` 接收弹仓和电脑策略。弹仓可实现 `core.Magazine` 的五个方法，也可以在组装时用适配器转接现有 `AmmoMagazine`；这五个方法与原弹仓契约的同名方法一致。
+- `AiStrategy` 接收电脑视角的只读快照。界面通过 `GameApi` 读取真人视角，合法动作只在该观察者的行动回合提供。
+- `GameControllerTest` 用固定弹序完成 2:0 和 2:1 的比赛，并验证重新装填、非法操作和电脑单步。道具与战绩随后接入，当前战绩接口返回空列表。
 
 ## 周羿的开发顺序
 
