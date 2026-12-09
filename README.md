@@ -1,7 +1,7 @@
 # Devil-s-Wheel-Java-lab-
 project for java course's final exam, aiming at mimicking the interesting game.
 
-当前工程按团队开发规范 V1.1 建立。M0 已提供公共接口、只读数据类和游戏参数。M1 无道具对局核心已经用固定弹序和测试电脑跑完整场比赛。
+当前工程按团队开发规范 V1.1 建立。M0 已提供公共接口、只读数据类和游戏参数。M2 已接通随机弹仓、基础电脑策略与 Swing 界面，可以从主菜单完成一场无道具比赛。
 
 ## 构建
 
@@ -18,7 +18,17 @@ mkdir -p target/classes
 find src/main/java -name '*.java' -exec javac --release 17 -encoding UTF-8 -d target/classes {} +
 ```
 
-本机已用 Temurin JDK 21 按 Java 17 目标完成编译、9 项规则测试和 Maven 打包。用 `mvn test` 可单独重跑测试。游戏启动入口在联调阶段接入。
+用 `mvn test` 可单独运行测试。
+
+## 启动 M2
+
+在有图形桌面的终端中，构建后从项目根目录运行：
+
+```sh
+java -cp target/classes com.team.buckshot.GameApplication
+```
+
+点击「开始比赛」后选择「射击自己」或「射击对手」。电脑会自动行动。每小局结束后点击「下一小局」，先赢两局的一方获胜。结算后可以重开或返回主菜单。
 
 ## 公共接口
 
@@ -45,7 +55,7 @@ find src/main/java -name '*.java' -exec javac --release 17 -encoding UTF-8 -d ta
 | --- | --- | --- |
 | M0 | 建立 Maven 工程，固定公共接口、数据类和规则常量 | Java 17 目标编译通过，公共接口可被队友模块引用 |
 | M1 | 实现 `Player`、`GameState` 与 `GameController`，先接入弹药和基础电脑 | 固定弹序下验证伤害、行动权、重装和两胜结算 |
-| M2 | 用 `GameApplication` 组装模块，接入队友的 Swing 界面 | 从主菜单进入并完成一场无道具比赛 |
+| M2 | 用 `GameApplication` 组装模块，接入 Swing 界面 | 从主菜单进入并完成一场无道具比赛 |
 | M3 | 实现四种道具效果，接入战绩文件 | 验证道具边界、放大镜信息隔离、战绩去重及保存失败提示 |
 | M4 | 组织全组走完整流程 | 在干净环境构建、启动、完成对局并重新读取战绩 |
 
