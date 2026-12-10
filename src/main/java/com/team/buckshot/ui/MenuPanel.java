@@ -11,6 +11,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
+/** 主菜单，提供开赛、查看战绩和重试保存的入口。 */
 final class MenuPanel extends JPanel {
     private final JButton retry = new JButton("重试保存战绩");
 
@@ -46,6 +47,7 @@ final class MenuPanel extends JPanel {
         add(buttons, position);
     }
 
+    // 返回主菜单时由外层面板同步，未保存的战绩可以在这里继续重试。
     void setSavePending(boolean pending) {
         retry.setVisible(pending);
     }

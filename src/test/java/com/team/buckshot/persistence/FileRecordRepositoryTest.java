@@ -19,6 +19,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+/** 在独立临时目录中验证战绩格式、去重和多个仓库实例的写入行为。 */
 public class FileRecordRepositoryTest {
     private static final Instant FINISHED = Instant.parse("2026-12-09T12:00:00Z");
 

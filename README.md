@@ -34,6 +34,17 @@ java -cp target/classes com.team.buckshot.GameApplication
 
 完成整场比赛后，战绩保存在运行目录的 `data/matches.tsv`。主菜单可查看已保存的战绩。保存失败时，结算页和主菜单会提供重试按钮，待保存战绩在本次运行中保留。
 
+## M4 验收
+
+组员使用同一提交，在有图形桌面的机器上按以下顺序验收：
+
+1. 在干净检出的项目目录运行 `mvn clean package`，确认规则、存档和 Swing 对局流程测试通过。
+2. 按上面的命令启动程序。从主菜单开赛，使用至少一个道具，打到整场结算并核对比分。
+3. 退出程序，从同一目录重新启动。点「查看战绩」，核对刚结束的比赛与比分。工作目录决定读取哪个 `data/matches.tsv`。
+4. 将操作系统、JDK 版本、提交编号和验收结果记到项目记录中。遇到界面问题时附上截图和操作步骤。
+
+审核代码可以从 `GameApplication` 开始。界面动作由 `GamePanel` 传给 `GameController`，控制器更新状态后返回只读的 `GameView`。整场结束时，控制器通过 `FileRecordRepository` 保存战绩。
+
 ## 公共接口
 
 | 类型 | 调用关系 |

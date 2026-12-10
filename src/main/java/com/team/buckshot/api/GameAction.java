@@ -3,6 +3,7 @@ package com.team.buckshot.api;
 import java.util.Objects;
 import java.util.Optional;
 
+/** 真人或电脑提交的一次请求。射击带目标，使用道具带道具类型。 */
 public final class GameAction {
     public enum Kind {
         SHOOT, USE_ITEM
@@ -12,6 +13,7 @@ public final class GameAction {
     private final Optional<Target> target;
     private final Optional<ItemType> item;
 
+    // 由两个工厂方法建立合法的字段组合，调用者只传该动作所需的参数。
     private GameAction(Kind kind, Optional<Target> target, Optional<ItemType> item) {
         this.kind = kind;
         this.target = target;
@@ -38,6 +40,7 @@ public final class GameAction {
         return item;
     }
 
+    // 按内容比较。同一个目标的射击，即使由两个不同对象表示，也能通过合法动作检查。
     @Override
     public boolean equals(Object other) {
         if (!(other instanceof GameAction action)) {

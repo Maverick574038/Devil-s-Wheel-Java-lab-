@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+/** 对局内部的可变状态，维护回合、比分、阶段和公开日志。 */
 final class GameState {
     private final Player human = new Player();
     private final Player computer = new Player();
@@ -27,6 +28,7 @@ final class GameState {
         publicLog.clear();
         roundNumber = 0;
         matchWinner = null;
+        // 每场比赛分配一次编号，直到整场结算和后续保存重试。
         matchId = UUID.randomUUID().toString();
         startNextRound(inventory);
     }
@@ -36,10 +38,12 @@ final class GameState {
         roundWinner = null;
         human.resetForRound(inventory);
         computer.resetForRound(inventory);
+        // 第 1、3 小局由真人先手，第 2 小局由电脑先手。
         currentPlayer = roundNumber % 2 == 1 ? PlayerId.HUMAN : PlayerId.COMPUTER;
         phase = GamePhase.PLAYING;
     }
 
+    // 结算一小局后比较胜局数，决定等待下一局还是结束整场比赛。
     void finishRound(PlayerId winner) {
         roundWinner = winner;
         human.setBoosted(false);

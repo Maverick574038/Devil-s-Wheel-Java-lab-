@@ -33,6 +33,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+/** M3 规则回归测试，覆盖道具、私人视图和战绩重试。 */
 public class M3GameControllerTest {
     private static final GameAction SHOOT_OTHER = GameAction.shoot(OPPONENT);
     private static final GameAction SHOOT_SELF = GameAction.shoot(SELF);
@@ -64,6 +65,7 @@ public class M3GameControllerTest {
     @Test
     public void magnifierKnowledgeIsPrivateAndExpiresAfterRemoval() {
         var computerViews = new ArrayList<GameView>();
+        // 记录每次传给电脑的快照，分别检查使用放大镜前、使用后和弹药移除后的视图。
         AiStrategy spy = view -> {
             computerViews.add(view);
             return computerViews.size() == 1 ? GameAction.useItem(MAGNIFIER) : SHOOT_SELF;
@@ -142,6 +144,7 @@ public class M3GameControllerTest {
     @Test
     public void failedSavePreservesResultAndRetriesWithTheSameRecord() throws IOException {
         var records = new TestRecords();
+        // 模拟记录已写入但调用仍报错，重试必须使用同一个编号且不新增重复战绩。
         records.failAfterWrite = true;
         GameApi game = new GameController(new FixedMagazine(STARTER_WINS), view -> SHOOT_OTHER, records);
         assertTrue(game.startMatch().isSuccess());

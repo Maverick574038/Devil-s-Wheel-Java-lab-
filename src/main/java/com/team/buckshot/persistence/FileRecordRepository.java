@@ -17,8 +17,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/** 将战绩保存为 UTF-8 的制表符分隔文件，支持重复调用和并发写入。 */
 public final class FileRecordRepository implements RecordRepository {
     private static final String HEADER = "matchId\tfinishedAt\twinner\thumanWins\tcomputerWins";
+    // JVM 内的仓库实例先按顺序进入写入区，避免重叠获取文件锁。
     private static final Object WRITE_LOCK = new Object();
 
     private final Path file;
@@ -53,7 +55,7 @@ public final class FileRecordRepository implements RecordRepository {
         String newRow = formatRecord(record);
         synchronized (WRITE_LOCK) {
             Files.createDirectories(file.getParent());
-            // Lock a separate file so the lock remains valid when the data file is replaced.
+            // 文件锁落在独立文件上，替换正式数据文件时仍能保护读取、去重和写入。
             try (var channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
                  var lock = channel.lock()) {
                 List<MatchRecord> records = load();
@@ -72,6 +74,7 @@ public final class FileRecordRepository implements RecordRepository {
     }
 
     private void replaceFile(List<String> lines) throws IOException {
+        // 在同一目录写完临时文件，再原子替换。读取者只能看到完整的新旧版本。
         Path temporary = Files.createTempFile(file.getParent(), ".matches-", ".tmp");
         try {
             Files.write(temporary, lines);
@@ -96,6 +99,7 @@ public final class FileRecordRepository implements RecordRepository {
 
     private static String formatRecord(MatchRecord record) throws IOException {
         String id = record.getMatchId();
+        // 比赛编号属于单个 TSV 字段，应排除会打断列或行的控制字符。
         if (id.isBlank() || id.indexOf('\t') >= 0 || id.indexOf('\r') >= 0 || id.indexOf('\n') >= 0) {
             throw new IOException("比赛编号无效。");
         }

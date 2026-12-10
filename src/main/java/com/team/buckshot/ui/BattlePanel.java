@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+/** 根据真人视角的快照更新对局显示，并将按钮点击转换为对局请求。 */
 final class BattlePanel extends JPanel {
     private static final GameAction SHOOT_SELF = GameAction.shoot(Target.SELF);
     private static final GameAction SHOOT_OPPONENT = GameAction.shoot(Target.OPPONENT);
@@ -105,6 +106,7 @@ final class BattlePanel extends JPanel {
                 view.getComputerHp(), view.getMaxHp(), view.getComputerWins(), view.isComputerBoosted() ? "   增伤中" : ""));
         ammo.setText("弹仓   实弹 %d 发   空弹 %d 发".formatted(
                 view.getLiveRemaining(), view.getBlankRemaining()));
+        // 放大镜结果单独显示，公开日志只取快照里的公开事件。
         knownBullet.setText(view.getKnownNextBullet()
                 .map(bullet -> "仅你可见 · 下一发是" + (bullet == BulletType.LIVE ? "实弹" : "空弹"))
                 .orElse(""));
@@ -119,6 +121,7 @@ final class BattlePanel extends JPanel {
         log.setText(String.join("\n", view.getPublicLog()));
         log.setCaretPosition(log.getDocument().getLength());
 
+        // 使用核心生成的动作表控制按钮状态，界面无需重复实现规则。
         shootSelf.setEnabled(view.getLegalActions().contains(SHOOT_SELF));
         shootOpponent.setEnabled(view.getLegalActions().contains(SHOOT_OPPONENT));
         for (var entry : itemButtons.entrySet()) {

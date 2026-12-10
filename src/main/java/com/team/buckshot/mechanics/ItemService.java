@@ -8,6 +8,7 @@ import com.team.buckshot.core.GameConfig;
 import java.util.EnumMap;
 import java.util.Map;
 
+/** 提供每小局的初始道具数量，并按当前状态判断使用条件。 */
 public final class ItemService {
     private static final ActionResult ALLOWED = new ActionResult(true, "");
 
@@ -19,6 +20,7 @@ public final class ItemService {
         return inventory;
     }
 
+    /** 只负责校验。道具扣除、治疗和退弹等效果由控制器执行。 */
     public ActionResult validateUse(ItemType type, ItemContext context) {
         if (context.getItemCount() <= 0) {
             return new ActionResult(false, "该道具已用完。");

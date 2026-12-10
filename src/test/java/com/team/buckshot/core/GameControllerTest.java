@@ -26,6 +26,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+/** M1 规则回归测试，使用固定弹序验证行动权、伤害、重装和比分。 */
 public class GameControllerTest {
     private static final GameAction SHOOT_OTHER = GameAction.shoot(OPPONENT);
     private static final GameAction SHOOT_SELF = GameAction.shoot(SELF);
@@ -303,6 +304,7 @@ public class GameControllerTest {
         assertEquals(before.getPublicLog(), after.getPublicLog());
     }
 
+    // 每次装填取下一批预设弹药。若意外多装填一次，测试会因批次不足而失败。
     private static final class FixedMagazine implements Magazine {
         private final Deque<List<BulletType>> batches;
         private final Deque<BulletType> loaded = new ArrayDeque<>();

@@ -8,11 +8,13 @@
     <artifactId>buckshot</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 
+    <!-- 主程序和测试都按 Java 17 编译，并以 UTF-8 读取源码和中文注释。 -->
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <!-- JUnit 仅用于测试，运行 Swing 程序无需额外运行库。 -->
     <dependencies>
         <dependency>
             <groupId>junit</groupId>

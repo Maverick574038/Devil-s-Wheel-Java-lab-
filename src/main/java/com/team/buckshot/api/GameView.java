@@ -6,7 +6,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable snapshot with private information limited to the supplied observer. */
+/**
+ * 某个观察者视角下的只读对局快照。真人和电脑共享公开信息，各自只收到自己的放大镜结果。
+ * 构造时复制库存、动作和日志集合，后续对局更新不会改变旧快照。
+ */
 public final class GameView {
     private final PlayerId observer;
     private final GamePhase phase;
@@ -66,6 +69,7 @@ public final class GameView {
         this.liveRemaining = liveRemaining;
         this.blankRemaining = blankRemaining;
         this.knownNextBullet = Objects.requireNonNull(knownNextBullet, "knownNextBullet");
+        // 当前回合以外返回空动作表，界面可依据它统一禁用按钮。
         List<GameAction> actionSnapshot = List.copyOf(legalActions);
         this.legalActions = phase == GamePhase.PLAYING && observer == currentPlayer
                 ? actionSnapshot
@@ -87,6 +91,7 @@ public final class GameView {
         return currentPlayer;
     }
 
+    /** 以 1 起算的小局编号。尚未开赛时为 0。 */
     public int getRoundNumber() {
         return roundNumber;
     }
@@ -135,6 +140,7 @@ public final class GameView {
         return blankRemaining;
     }
 
+    /** 观察者本人的放大镜结果。该发弹药移除后，下一份快照返回空值。 */
     public Optional<BulletType> getKnownNextBullet() {
         return knownNextBullet;
     }
@@ -155,6 +161,7 @@ public final class GameView {
         return publicLog;
     }
 
+    // 为每种道具都提供一个数量，界面可直接按枚举取值。
     private static Map<ItemType, Integer> copyInventory(Map<ItemType, Integer> inventory) {
         var copy = new EnumMap<ItemType, Integer>(ItemType.class);
         for (ItemType type : ItemType.values()) {

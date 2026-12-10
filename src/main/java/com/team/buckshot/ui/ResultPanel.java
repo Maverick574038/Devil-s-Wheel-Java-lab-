@@ -14,6 +14,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
+/** 显示整场赢家和比分，并单独呈现战绩保存状态。 */
 final class ResultPanel extends JPanel {
     private final JLabel winner = new JLabel("", SwingConstants.CENTER);
     private final JLabel score = new JLabel("", SwingConstants.CENTER);
@@ -55,6 +56,7 @@ final class ResultPanel extends JPanel {
         boolean humanWon = view.getMatchWinner().orElseThrow() == PlayerId.HUMAN;
         winner.setText(humanWon ? "你赢得比赛" : "电脑赢得比赛");
         score.setText("你 %d : %d 电脑".formatted(view.getHumanWins(), view.getComputerWins()));
+        // 比赛已经结算。有待写入的战绩时，显示重试入口。
         retry.setVisible(pendingSave);
         showSaveStatus(pendingSave ? "战绩保存失败，可以重试。" : "");
     }

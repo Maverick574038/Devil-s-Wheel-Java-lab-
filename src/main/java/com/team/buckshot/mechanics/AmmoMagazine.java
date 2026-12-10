@@ -11,7 +11,7 @@ import java.util.Deque;
 import java.util.Objects;
 import java.util.Random;
 
-/** Stores the shuffled sequence and exposes only its next entry and remaining counts. */
+/** 用队列保存洗牌后的固定弹序，对控制器提供队首和剩余数量。 */
 public final class AmmoMagazine implements PeekableMagazine {
     private final Random random;
     private final Deque<BulletType> bullets = new ArrayDeque<>();
@@ -24,6 +24,7 @@ public final class AmmoMagazine implements PeekableMagazine {
     @Override
     public void loadRandom() {
         int total = random.nextInt(GameConfig.MIN_AMMO, GameConfig.MAX_AMMO + 1);
+        // 实弹数从 1 到总量减 1，因此每次装填都至少包含一发实弹和一发空弹。
         int live = random.nextInt(1, total);
         var batch = new ArrayList<BulletType>(total);
         batch.addAll(Collections.nCopies(live, BulletType.LIVE));
@@ -61,6 +62,7 @@ public final class AmmoMagazine implements PeekableMagazine {
 
     @Override
     public int getBlankCount() {
+        // 空弹数可由总量减实弹数得到，移除弹药时只需维护一个计数。
         return bullets.size() - liveCount;
     }
 

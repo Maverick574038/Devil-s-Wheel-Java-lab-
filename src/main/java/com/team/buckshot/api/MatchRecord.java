@@ -3,10 +3,12 @@ package com.team.buckshot.api;
 import java.time.Instant;
 import java.util.Objects;
 
+/** 整场结算时生成的不可变战绩。编号用于去重，时间以 UTC 时间点保存。 */
 public final class MatchRecord {
     private final String matchId;
     private final Instant finishedAt;
     private final PlayerId winner;
+    // 战绩列按真人、电脑的顺序保存双方最终胜局数。
     private final int humanWins;
     private final int computerWins;
 
