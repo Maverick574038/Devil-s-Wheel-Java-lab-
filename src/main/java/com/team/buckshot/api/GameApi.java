@@ -18,4 +18,14 @@ public interface GameApi {
     ActionResult nextRound();
 
     List<MatchRecord> loadHistory() throws IOException;
+
+    /** Reports whether a completed match remains to be saved. */
+    default boolean hasPendingSave() {
+        return false;
+    }
+
+    /** Retries completed match records using their original IDs. */
+    default ActionResult retrySave() {
+        return new ActionResult(true, "没有待保存的战绩。");
+    }
 }

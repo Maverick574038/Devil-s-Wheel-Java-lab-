@@ -1,11 +1,14 @@
 package com.team.buckshot.core;
 
 import com.team.buckshot.api.GamePhase;
+import com.team.buckshot.api.ItemType;
 import com.team.buckshot.api.PlayerId;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 final class GameState {
     private final Player human = new Player();
@@ -16,27 +19,31 @@ final class GameState {
     private int roundNumber;
     private PlayerId roundWinner;
     private PlayerId matchWinner;
+    private String matchId;
 
-    void startMatch() {
+    void startMatch(Map<ItemType, Integer> inventory) {
         human.resetWins();
         computer.resetWins();
         publicLog.clear();
         roundNumber = 0;
         matchWinner = null;
-        startNextRound();
+        matchId = UUID.randomUUID().toString();
+        startNextRound(inventory);
     }
 
-    void startNextRound() {
+    void startNextRound(Map<ItemType, Integer> inventory) {
         roundNumber++;
         roundWinner = null;
-        human.resetForRound();
-        computer.resetForRound();
+        human.resetForRound(inventory);
+        computer.resetForRound(inventory);
         currentPlayer = roundNumber % 2 == 1 ? PlayerId.HUMAN : PlayerId.COMPUTER;
         phase = GamePhase.PLAYING;
     }
 
     void finishRound(PlayerId winner) {
         roundWinner = winner;
+        human.setBoosted(false);
+        computer.setBoosted(false);
         Player winningPlayer = player(winner);
         winningPlayer.addWin();
         if (winningPlayer.getWins() == GameConfig.WINS_TO_MATCH) {
@@ -45,6 +52,15 @@ final class GameState {
         } else {
             phase = GamePhase.ROUND_OVER;
         }
+    }
+
+    void clearKnownBullets() {
+        human.clearKnownBullet();
+        computer.clearKnownBullet();
+    }
+
+    String getMatchId() {
+        return matchId;
     }
 
     void passTurnTo(PlayerId player) {

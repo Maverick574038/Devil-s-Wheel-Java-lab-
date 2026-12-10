@@ -2,7 +2,7 @@ package com.team.buckshot.mechanics;
 
 import com.team.buckshot.api.BulletType;
 import com.team.buckshot.core.GameConfig;
-import com.team.buckshot.core.Magazine;
+import com.team.buckshot.core.PeekableMagazine;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.Random;
 
 /** Stores the shuffled sequence and exposes only its next entry and remaining counts. */
-public final class AmmoMagazine implements Magazine {
+public final class AmmoMagazine implements PeekableMagazine {
     private final Random random;
     private final Deque<BulletType> bullets = new ArrayDeque<>();
     private int liveCount;
@@ -35,6 +35,7 @@ public final class AmmoMagazine implements Magazine {
         liveCount = live;
     }
 
+    @Override
     public BulletType peekNext() {
         BulletType next = bullets.peekFirst();
         if (next == null) {

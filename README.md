@@ -1,7 +1,7 @@
 # Devil-s-Wheel-Java-lab-
 project for java course's final exam, aiming at mimicking the interesting game.
 
-当前工程按团队开发规范 V1.1 建立。M0 已提供公共接口、只读数据类和游戏参数。M2 已接通随机弹仓、基础电脑策略与 Swing 界面，可以从主菜单完成一场无道具比赛。
+当前工程按团队开发规范 V1.1 建立。M0 已提供公共接口、只读数据类和游戏参数。M3 已接通四种道具、电脑策略、Swing 界面和本地战绩存档。
 
 ## 构建
 
@@ -20,7 +20,7 @@ find src/main/java -name '*.java' -exec javac --release 17 -encoding UTF-8 -d ta
 
 用 `mvn test` 可单独运行测试。
 
-## 启动 M2
+## 启动游戏
 
 在有图形桌面的终端中，构建后从项目根目录运行：
 
@@ -29,6 +29,10 @@ java -cp target/classes com.team.buckshot.GameApplication
 ```
 
 点击「开始比赛」后选择「射击自己」或「射击对手」。电脑会自动行动。每小局结束后点击「下一小局」，先赢两局的一方获胜。结算后可以重开或返回主菜单。
+
+每小局双方各有放大镜、药品、退弹器和增伤道具各一个。对局界面会显示当前可用的道具、双方的道具数量和增伤状态。放大镜结果仅显示给使用者。
+
+完成整场比赛后，战绩保存在运行目录的 `data/matches.tsv`。主菜单可查看已保存的战绩。保存失败时，结算页和主菜单会提供重试按钮，待保存战绩在本次运行中保留。
 
 ## 公共接口
 
@@ -47,7 +51,7 @@ java -cp target/classes com.team.buckshot.GameApplication
 - `GameController` 实现 `GameApi`，负责校验动作、处理伤害、决定行动方和结算。内部的 `Player` 保存生命和胜局数，`GameState` 管理比赛阶段、先手和公开日志。
 - `new GameController(magazine, aiStrategy)` 接收弹仓和电脑策略。弹仓可实现 `core.Magazine` 的五个方法，也可以在组装时用适配器转接现有 `AmmoMagazine`；这五个方法与原弹仓契约的同名方法一致。
 - `AiStrategy` 接收电脑视角的只读快照。界面通过 `GameApi` 读取真人视角，合法动作只在该观察者的行动回合提供。
-- `GameControllerTest` 用固定弹序完成 2:0 和 2:1 的比赛，并验证重新装填、非法操作和电脑单步。道具与战绩随后接入，当前战绩接口返回空列表。
+- `GameControllerTest` 用固定弹序完成 2:0 和 2:1 的比赛，并验证重新装填、非法操作和电脑单步。M3 由 `GameApplication` 注入支持查看队首的弹仓和文件战绩库。
 
 ## Maverick的开发顺序
 

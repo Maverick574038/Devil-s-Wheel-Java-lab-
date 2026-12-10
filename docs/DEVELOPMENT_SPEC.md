@@ -69,6 +69,8 @@ public interface GameApi {
     ActionResult stepComputer();
     ActionResult nextRound();
     List<MatchRecord> loadHistory() throws IOException;
+    default boolean hasPendingSave() { return false; }
+    default ActionResult retrySave() { return new ActionResult(true, "没有待保存的战绩。"); }
 }
 ```
 
@@ -78,6 +80,7 @@ public interface GameApi {
 - stepComputer：电脑回合执行一次动作，不循环执行整回合。
 - nextRound：仅 ROUND_OVER 允许；MATCH_OVER 不允许。
 - loadHistory：读取失败抛 IOException，由界面提示。
+- M3 新增 hasPendingSave 和 retrySave 供 Swing 显示状态和重试。原有 GameApi 实现可沿用默认方法，既有方法签名和含义沿用 V1.1。
 
 核心内部统一通过 `private ActionResult execute(PlayerId actor, GameAction action)` 处理双方动作。
 

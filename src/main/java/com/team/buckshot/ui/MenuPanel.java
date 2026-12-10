@@ -12,7 +12,9 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 
 final class MenuPanel extends JPanel {
-    MenuPanel(Runnable startMatch) {
+    private final JButton retry = new JButton("重试保存战绩");
+
+    MenuPanel(Runnable startMatch, Runnable showHistory, Runnable retrySave) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(32, 32, 32, 32));
         setPreferredSize(new Dimension(720, 520));
@@ -22,6 +24,15 @@ final class MenuPanel extends JPanel {
         var mode = new JLabel("单人对战电脑  ·  三局两胜", SwingConstants.CENTER);
         var start = new JButton("开始比赛");
         start.addActionListener(event -> startMatch.run());
+        var history = new JButton("查看战绩");
+        history.addActionListener(event -> showHistory.run());
+        retry.addActionListener(event -> retrySave.run());
+        setSavePending(false);
+
+        var buttons = new JPanel();
+        buttons.add(start);
+        buttons.add(history);
+        buttons.add(retry);
 
         var position = new GridBagConstraints();
         position.gridx = 0;
@@ -32,6 +43,10 @@ final class MenuPanel extends JPanel {
         add(mode, position);
         position.gridy++;
         position.insets = new Insets(0, 0, 0, 0);
-        add(start, position);
+        add(buttons, position);
+    }
+
+    void setSavePending(boolean pending) {
+        retry.setVisible(pending);
     }
 }

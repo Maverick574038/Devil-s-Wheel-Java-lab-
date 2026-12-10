@@ -18,7 +18,10 @@ final class ResultPanel extends JPanel {
     private final JLabel winner = new JLabel("", SwingConstants.CENTER);
     private final JLabel score = new JLabel("", SwingConstants.CENTER);
 
-    ResultPanel(Runnable restart, Runnable showMenu) {
+    private final JLabel saveStatus = new JLabel("", SwingConstants.CENTER);
+    private final JButton retry = new JButton("重试保存战绩");
+
+    ResultPanel(Runnable restart, Runnable showMenu, Runnable retrySave) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(32, 32, 32, 32));
         winner.setFont(winner.getFont().deriveFont(Font.BOLD, 34f));
@@ -31,6 +34,8 @@ final class ResultPanel extends JPanel {
         menuButton.addActionListener(event -> showMenu.run());
         buttons.add(restartButton);
         buttons.add(menuButton);
+        retry.addActionListener(event -> retrySave.run());
+        buttons.add(retry);
 
         var position = new GridBagConstraints();
         position.gridx = 0;
@@ -40,13 +45,22 @@ final class ResultPanel extends JPanel {
         position.insets = new Insets(12, 0, 0, 0);
         add(score, position);
         position.gridy++;
+        add(saveStatus, position);
+        position.gridy++;
         position.insets = new Insets(24, 0, 0, 0);
         add(buttons, position);
     }
 
-    void render(GameView view) {
+    void render(GameView view, boolean pendingSave) {
         boolean humanWon = view.getMatchWinner().orElseThrow() == PlayerId.HUMAN;
         winner.setText(humanWon ? "你赢得比赛" : "电脑赢得比赛");
         score.setText("你 %d : %d 电脑".formatted(view.getHumanWins(), view.getComputerWins()));
+        retry.setVisible(pendingSave);
+        showSaveStatus(pendingSave ? "战绩保存失败，可以重试。" : "");
+    }
+
+    void showSaveStatus(String message) {
+        saveStatus.setText(message);
+        saveStatus.setVisible(!message.isEmpty());
     }
 }

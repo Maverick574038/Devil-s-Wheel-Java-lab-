@@ -1,5 +1,7 @@
 /target/
 /data/matches.tsv
+/data/matches.tsv.lock
+/data/.matches-*.tmp
 /.idea/
 *.iml
 .DS_Store

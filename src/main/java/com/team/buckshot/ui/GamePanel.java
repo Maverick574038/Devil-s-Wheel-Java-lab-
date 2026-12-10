@@ -5,9 +5,13 @@ import com.team.buckshot.api.GameApi;
 import com.team.buckshot.api.GamePhase;
 import com.team.buckshot.api.PlayerId;
 
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.Timer;
 import java.awt.CardLayout;
+import java.io.IOException;
 import java.util.Objects;
 
 final class GamePanel extends JPanel {
@@ -18,6 +22,7 @@ final class GamePanel extends JPanel {
 
     private final GameApi game;
     private final CardLayout layout = new CardLayout();
+    private final MenuPanel menuPanel;
     private final BattlePanel battlePanel;
     private final ResultPanel resultPanel;
     private final Timer computerTimer;
@@ -27,11 +32,12 @@ final class GamePanel extends JPanel {
         this.game = Objects.requireNonNull(game, "game");
         battlePanel = new BattlePanel(action -> refresh(this.game.submit(action)),
                 () -> refresh(this.game.nextRound()));
-        resultPanel = new ResultPanel(this::startMatch, this::showMenu);
+        menuPanel = new MenuPanel(this::startMatch, this::showHistory, this::retryFromMenu);
+        resultPanel = new ResultPanel(this::startMatch, this::showMenu, this::retryFromResult);
         computerTimer = new Timer(COMPUTER_DELAY_MS, event -> stepComputer());
         computerTimer.setRepeats(false);
 
-        add(new MenuPanel(this::startMatch), MENU);
+        add(menuPanel, MENU);
         add(battlePanel, BATTLE);
         add(resultPanel, RESULT);
     }
@@ -42,7 +48,47 @@ final class GamePanel extends JPanel {
 
     private void showMenu() {
         computerTimer.stop();
+        menuPanel.setSavePending(game.hasPendingSave());
         layout.show(this, MENU);
+    }
+
+    private void showHistory() {
+        try {
+            var history = game.loadHistory();
+            if (history.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "暂无已保存的战绩。", "战绩", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            var details = new JTextArea(12, 52);
+            details.setEditable(false);
+            var rows = new StringBuilder();
+            for (int index = history.size() - 1; index >= 0; index--) {
+                var record = history.get(index);
+                String winner = record.getWinner() == PlayerId.HUMAN ? "真人" : "电脑";
+                rows.append("%s  %s获胜  %d : %d%n".formatted(
+                        record.getFinishedAt(), winner, record.getHumanWins(), record.getComputerWins()));
+            }
+            details.setText(rows.toString());
+            details.setCaretPosition(0);
+            JOptionPane.showMessageDialog(this, new JScrollPane(details), "战绩", JOptionPane.PLAIN_MESSAGE);
+        } catch (IOException failure) {
+            JOptionPane.showMessageDialog(this, "无法读取战绩。请检查战绩文件。", "读取失败",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void retryFromMenu() {
+        var result = game.retrySave();
+        menuPanel.setSavePending(game.hasPendingSave());
+        JOptionPane.showMessageDialog(this, result.getMessage(), "保存战绩",
+                result.isSuccess() ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void retryFromResult() {
+        var result = game.retrySave();
+        resultPanel.render(game.getView(), game.hasPendingSave());
+        resultPanel.showSaveStatus(result.getMessage());
     }
 
     private void stepComputer() {
@@ -63,7 +109,7 @@ final class GamePanel extends JPanel {
                 layout.show(this, BATTLE);
             }
             case MATCH_OVER -> {
-                resultPanel.render(view);
+                resultPanel.render(view, game.hasPendingSave());
                 layout.show(this, RESULT);
             }
         }
