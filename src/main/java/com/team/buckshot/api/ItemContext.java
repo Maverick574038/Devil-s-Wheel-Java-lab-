@@ -1,5 +1,6 @@
 package com.team.buckshot.api;
 
+/** 校验某个道具的一次使用所需的只读参数。itemCount 是当前所选道具的数量。 */
 public final class ItemContext {
     private final int hp;
     private final int maxHp;
