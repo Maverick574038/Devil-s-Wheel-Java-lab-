@@ -75,3 +75,9 @@ java -cp target/classes com.team.buckshot.GameApplication
 | M4 | 组织全组走完整流程 | 在干净环境构建、启动、完成对局并重新读取战绩 |
 
 分工和规则见 [开发规范 V1.1](docs/DEVELOPMENT_SPEC.md) 与 [Git 协作](docs/GIT_WORKFLOW.md)。
+
+## 独立界面演示包
+
+仓库保留了此前上传的 `demon-roulette.jar`、Windows 脚本和测试日志。该演示包使用自己的参考引擎，入口为 `demonroulette.Main`，需要 JDK 21 或更高版本。上面的 Maven 构建和 `com.team.buckshot.GameApplication` 启动命令适用于当前整合版。
+
+独立演示包的界面说明见[随包上传的 README](https://github.com/Maverick574038/Devil-s-Wheel-Java-lab-/blob/7b00c181d62ee2fbd1aac2624a816f87e17f15fa/README.md)。
