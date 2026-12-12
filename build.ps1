@@ -10,7 +10,11 @@ $classes = Join-Path $stage 'classes'
 $newJar = Join-Path $stage 'buckshot.jar'
 New-Item -ItemType Directory -Force -Path $classes | Out-Null
 try {
-    $files = @(Get-ChildItem -Recurse -File -Filter *.java 'src\main\java' | ForEach-Object { $_.FullName })
+    # 部分 Windows JDK 17 会把项目绝对路径中的中文转换成问号。
+    # 从项目根目录传递相对路径，避免把项目目录名交给 javac。
+    $sourceRoot = 'src\main\java'
+    $files = @(Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Name -Filter '*.java' |
+        ForEach-Object { Join-Path $sourceRoot $_ })
     & $javac --release 17 -encoding UTF-8 -d $classes @files
     if ($LASTEXITCODE -ne 0) { throw '编译失败，请确认已安装 JDK 17 或更高版本。' }
 
