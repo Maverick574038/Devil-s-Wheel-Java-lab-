@@ -1,23 +1,26 @@
-﻿$ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
-
+$ErrorActionPreference = 'Stop'
+Set-Location -LiteralPath $PSScriptRoot
 $javac = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin\javac.exe' } else { 'javac' }
 $jarTool = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin\jar.exe' } else { 'jar' }
-
-# 每次使用独立的编译目录，成功后再替换整合版 JAR。
-$stage = Join-Path 'target' ([guid]::NewGuid().ToString())
-$classes = Join-Path $stage 'classes'
-$newJar = Join-Path $stage 'buckshot.jar'
-New-Item -ItemType Directory -Force -Path $classes | Out-Null
+$original = Join-Path $PSScriptRoot 'demon-roulette.jar'
+$output = Join-Path $PSScriptRoot 'target\demon-roulette-records.jar'
+$work = Join-Path $PSScriptRoot ('target\graphical-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $work | Out-Null
 try {
-    $files = @(Get-ChildItem -Recurse -File -Filter *.java 'src\main\java' | ForEach-Object { $_.FullName })
-    & $javac --release 17 -encoding UTF-8 -d $classes @files
-    if ($LASTEXITCODE -ne 0) { throw '编译失败，请确认已安装 JDK 17 或更高版本。' }
-
-    & $jarTool --create --file $newJar --main-class com.team.buckshot.GameApplication -C $classes .
-    if ($LASTEXITCODE -ne 0) { throw '打包失败。' }
-    Move-Item -LiteralPath $newJar -Destination 'target\buckshot.jar' -Force
+    & $javac --release 21 -encoding UTF-8 -cp $original -sourcepath 'src/main/java;src/graphical/java' -d $work 'src/graphical/java/com/team/buckshot/graphical/GraphicalGame.java'
+    if ($LASTEXITCODE -ne 0) { throw 'Graphical build requires JDK 21 or higher.' }
+    Push-Location -LiteralPath $work
+    try {
+        & $jarTool xf $original demonroulette
+        if ($LASTEXITCODE -ne 0) { throw 'Missing graphical UI classes.' }
+    } finally { Pop-Location }
+    & $jarTool --create --file $output --main-class com.team.buckshot.graphical.GraphicalGame -C $work . -C src/main/resources images
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot package game. Close the running copy and retry.' }
+    Write-Host "Built $output"
 } finally {
-    Remove-Item -LiteralPath $stage -Recurse -Force
+    $resolved = (Resolve-Path -LiteralPath $work).Path
+    if ((Split-Path -Parent $resolved) -eq (Join-Path $PSScriptRoot 'target') -and
+        (Split-Path -Leaf $resolved) -match '^graphical-[0-9a-f]{32}$') {
+        Remove-Item -LiteralPath $resolved -Recurse -Force
+    }
 }
-Write-Host '构建完成。运行 run.bat 启动整合版。'

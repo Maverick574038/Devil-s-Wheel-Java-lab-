@@ -1,18 +1,16 @@
 @echo off
-chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
-if not exist "target\buckshot.jar" (
+set "GAME=target\demon-roulette-records.jar"
+if not exist "%GAME%" (
     powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1"
     if errorlevel 1 (
         pause
         exit /b 1
     )
 )
-setlocal
-set "JAVA_EXE=java"
-if defined JAVA_HOME set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
-"%JAVA_EXE%" -jar "target\buckshot.jar"
-if errorlevel 1 (
-    pause
-    exit /b 1
+if defined JAVA_HOME (
+    start "" "%JAVA_HOME%\bin\javaw.exe" -jar "%GAME%"
+) else (
+    start "" javaw -jar "%GAME%"
 )
