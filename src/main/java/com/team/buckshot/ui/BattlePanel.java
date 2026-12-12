@@ -15,7 +15,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
+import java.awt.CardLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.EnumMap;
@@ -38,21 +38,35 @@ final class BattlePanel extends JPanel {
     private final Map<ItemType, JButton> itemButtons = new EnumMap<>(ItemType.class);
     private final JLabel error = new JLabel();
     private final JTextArea log = new JTextArea(10, 36);
-    private final JButton shootSelf = new JButton("射击自己");
-    private final JButton shootOpponent = new JButton("射击对手");
-    private final JButton next = new JButton("下一小局");
+    private final JButton shootSelf = UiTheme.button("射击自己", false);
+    private final JButton shootOpponent = UiTheme.button("射击对手", true);
+    private final CardLayout actionLayout = new CardLayout();
+    private final JPanel actionArea = UiTheme.row(actionLayout);
+    private final JButton next = UiTheme.button("下一小局", true);
 
     BattlePanel(Consumer<GameAction> submit, Runnable nextRound) {
         super(new BorderLayout(0, 16));
         setBorder(BorderFactory.createEmptyBorder(24, 28, 20, 28));
-        round.setFont(round.getFont().deriveFont(Font.BOLD, 22f));
+        setBackground(UiTheme.INK);
+        round.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
+        round.setForeground(UiTheme.TEXT);
+        for (var label : new JLabel[]{human, computer, ammo, computerItems, turn, knownBullet, error}) {
+            label.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
+            label.setForeground(UiTheme.TEXT);
+        }
+        turn.setForeground(UiTheme.ACCENT);
+        knownBullet.setForeground(UiTheme.GOLD);
+        computerItems.setForeground(UiTheme.MUTED);
+        error.setForeground(UiTheme.ACCENT);
 
-        var header = new JPanel(new GridLayout(0, 1, 0, 8));
-        var players = new JPanel(new GridLayout(1, 2, 18, 0));
+        var header = UiTheme.row(new GridLayout(0, 1, 0, 8));
+        var players = UiTheme.row(new GridLayout(1, 2, 18, 0));
         players.add(human);
         players.add(computer);
-        header.add(round);
-        header.add(turn);
+        var status = UiTheme.row(new BorderLayout());
+        status.add(round, BorderLayout.WEST);
+        status.add(turn, BorderLayout.EAST);
+        header.add(status);
         header.add(players);
         header.add(ammo);
         header.add(knownBullet);
@@ -60,32 +74,38 @@ final class BattlePanel extends JPanel {
         add(header, BorderLayout.NORTH);
 
         log.setEditable(false);
+        log.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
+        log.setBackground(UiTheme.PANEL);
+        log.setForeground(UiTheme.TEXT);
         log.setLineWrap(true);
         log.setWrapStyleWord(true);
-        log.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        log.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
         log.getAccessibleContext().setAccessibleName("对局记录");
-        add(new JScrollPane(log), BorderLayout.CENTER);
+        var scroll = new JScrollPane(log);
+        scroll.setBorder(null);
+        add(scroll, BorderLayout.CENTER);
 
-        var actions = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 0));
+        var actions = UiTheme.row(new GridLayout(1, 0, 10, 0));
         shootSelf.addActionListener(event -> submit.accept(SHOOT_SELF));
         shootOpponent.addActionListener(event -> submit.accept(SHOOT_OPPONENT));
         next.addActionListener(event -> nextRound.run());
         actions.add(shootSelf);
         actions.add(shootOpponent);
-        actions.add(next);
+        actionArea.add(actions, "play");
+        actionArea.add(next, "next");
 
-        var itemActions = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 0));
+        var itemActions = UiTheme.row(new GridLayout(1, 0, 10, 0));
         for (ItemType type : ItemType.values()) {
-            var button = new JButton(itemName(type));
+            var button = UiTheme.button(itemName(type), false);
             button.addActionListener(event -> submit.accept(GameAction.useItem(type)));
             itemButtons.put(type, button);
             itemActions.add(button);
         }
 
-        var controls = new JPanel(new GridLayout(0, 1, 0, 4));
+        var controls = UiTheme.row(new GridLayout(0, 1, 0, 10));
         controls.add(itemActions);
-        controls.add(actions);
-        var footer = new JPanel(new BorderLayout(0, 10));
+        controls.add(actionArea);
+        var footer = UiTheme.row(new BorderLayout(0, 10));
         footer.add(error, BorderLayout.NORTH);
         footer.add(controls, BorderLayout.SOUTH);
         add(footer, BorderLayout.SOUTH);
@@ -130,7 +150,7 @@ final class BattlePanel extends JPanel {
             button.setText(itemName(type) + " ×" + view.getHumanItems().get(type));
             button.setEnabled(view.getLegalActions().contains(GameAction.useItem(type)));
         }
-        next.setVisible(roundOver);
+        actionLayout.show(actionArea, roundOver ? "next" : "play");
     }
 
     private static String itemName(ItemType type) {

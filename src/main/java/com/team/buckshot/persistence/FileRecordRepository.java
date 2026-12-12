@@ -3,6 +3,7 @@ package com.team.buckshot.persistence;
 import com.team.buckshot.api.MatchRecord;
 import com.team.buckshot.api.PlayerId;
 import com.team.buckshot.api.RecordRepository;
+import com.team.buckshot.core.GameConfig;
 
 import java.io.IOException;
 import java.nio.channels.FileChannel;
@@ -52,6 +53,9 @@ public final class FileRecordRepository implements RecordRepository {
 
     @Override
     public void saveIfAbsent(MatchRecord record) throws IOException {
+        if (!hasFinalScore(record)) {
+            throw new IOException("战绩中的比分与胜者不符。");
+        }
         String newRow = formatRecord(record);
         synchronized (WRITE_LOCK) {
             Files.createDirectories(file.getParent());
@@ -90,11 +94,23 @@ public final class FileRecordRepository implements RecordRepository {
             throw new IOException("战绩文件第 " + lineNumber + " 行格式错误。");
         }
         try {
-            return new MatchRecord(fields[0], Instant.parse(fields[1]), PlayerId.valueOf(fields[2]),
+            var record = new MatchRecord(fields[0], Instant.parse(fields[1]), PlayerId.valueOf(fields[2]),
                     Integer.parseInt(fields[3]), Integer.parseInt(fields[4]));
+            if (!hasFinalScore(record)) {
+                throw new IOException("战绩文件第 " + lineNumber + " 行的比分与胜者不符。");
+            }
+            return record;
         } catch (DateTimeParseException | IllegalArgumentException invalidField) {
             throw new IOException("战绩文件第 " + lineNumber + " 行字段无效。", invalidField);
         }
+    }
+
+    // 只接受已结束的比赛，胜方必须刚好达到获胜局数，负方不得为负数或平分。
+    private static boolean hasFinalScore(MatchRecord record) {
+        boolean humanWon = record.getWinner() == PlayerId.HUMAN;
+        int winner = humanWon ? record.getHumanWins() : record.getComputerWins();
+        int loser = humanWon ? record.getComputerWins() : record.getHumanWins();
+        return winner == GameConfig.WINS_TO_MATCH && loser >= 0 && loser < winner;
     }
 
     private static String formatRecord(MatchRecord record) throws IOException {

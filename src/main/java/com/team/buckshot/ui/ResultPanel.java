@@ -7,31 +7,28 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
 /** 显示整场赢家和比分，并单独呈现战绩保存状态。 */
 final class ResultPanel extends JPanel {
-    private final JLabel winner = new JLabel("", SwingConstants.CENTER);
-    private final JLabel score = new JLabel("", SwingConstants.CENTER);
+    private final JLabel winner = UiTheme.label("", 34, UiTheme.TEXT);
+    private final JLabel score = UiTheme.label("", 25, UiTheme.GOLD);
 
-    private final JLabel saveStatus = new JLabel("", SwingConstants.CENTER);
-    private final JButton retry = new JButton("重试保存战绩");
+    private final JLabel saveStatus = UiTheme.label("", 14, UiTheme.ACCENT);
+    private final JButton retry = UiTheme.button("重试保存战绩", false);
 
     ResultPanel(Runnable restart, Runnable showMenu, Runnable retrySave) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(32, 32, 32, 32));
-        winner.setFont(winner.getFont().deriveFont(Font.BOLD, 34f));
-        score.setFont(score.getFont().deriveFont(Font.BOLD, 19f));
+        setBackground(UiTheme.INK);
 
-        var buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
-        var restartButton = new JButton("再来一场");
+        var buttons = UiTheme.row(new FlowLayout(FlowLayout.CENTER, 12, 0));
+        var restartButton = UiTheme.button("再来一场", true);
         restartButton.addActionListener(event -> restart.run());
-        var menuButton = new JButton("返回主菜单");
+        var menuButton = UiTheme.button("返回主菜单", false);
         menuButton.addActionListener(event -> showMenu.run());
         buttons.add(restartButton);
         buttons.add(menuButton);
