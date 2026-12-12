@@ -4,17 +4,17 @@ import com.team.buckshot.api.BulletType;
 import com.team.buckshot.core.GameConfig;
 import com.team.buckshot.core.PeekableMagazine;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Deque;
+import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
-/** 用队列保存洗牌后的固定弹序，对控制器提供队首和剩余数量。 */
+/** 每批只洗牌一次。列表中从 nextIndex 开始的部分就是尚未消耗的队列。 */
 public final class AmmoMagazine implements PeekableMagazine {
     private final Random random;
-    private final Deque<BulletType> bullets = new ArrayDeque<>();
+    private List<BulletType> bullets = List.of();
+    private int nextIndex;
     private int liveCount;
 
     public AmmoMagazine(Random random) {
@@ -31,24 +31,24 @@ public final class AmmoMagazine implements PeekableMagazine {
         batch.addAll(Collections.nCopies(total - live, BulletType.BLANK));
         Collections.shuffle(batch, random);
 
-        bullets.clear();
-        bullets.addAll(batch);
+        // 新小局可能带着上一局的余弹进入。整批替换，无需再复制到另一个容器。
+        bullets = batch;
+        nextIndex = 0;
         liveCount = live;
     }
 
     @Override
     public BulletType peekNext() {
-        BulletType next = bullets.peekFirst();
-        if (next == null) {
+        if (isEmpty()) {
             throw new IllegalStateException("弹仓为空。");
         }
-        return next;
+        return bullets.get(nextIndex);
     }
 
     @Override
     public BulletType removeNext() {
         BulletType next = peekNext();
-        bullets.removeFirst();
+        nextIndex++;
         if (next == BulletType.LIVE) {
             liveCount--;
         }
@@ -63,11 +63,11 @@ public final class AmmoMagazine implements PeekableMagazine {
     @Override
     public int getBlankCount() {
         // 空弹数可由总量减实弹数得到，移除弹药时只需维护一个计数。
-        return bullets.size() - liveCount;
+        return bullets.size() - nextIndex - liveCount;
     }
 
     @Override
     public boolean isEmpty() {
-        return bullets.isEmpty();
+        return nextIndex == bullets.size();
     }
 }
