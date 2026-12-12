@@ -13,6 +13,7 @@ import org.junit.rules.TemporaryFolder;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
 import java.awt.Container;
@@ -33,6 +34,24 @@ import static org.junit.Assert.fail;
 public class GameFlowTest {
     @Rule
     public final TemporaryFolder temporary = new TemporaryFolder();
+
+    @Test
+    public void menuPagesReturnWithoutStartingMatch() throws Exception {
+        var game = createGame(temporary.getRoot().toPath().resolve("matches.tsv"));
+        onSwingThread(() -> {
+            var panel = new GamePanel(game);
+            assertTrue(findButton(panel, "退出游戏").isEnabled());
+            click(panel, "游戏规则");
+            assertNotNull(findVisible(panel, JTextArea.class, area -> area.getText().contains("三局两胜")));
+            click(panel, "返回主菜单");
+            click(panel, "查看战绩");
+            assertNotNull(findVisible(panel, JTextArea.class, area -> area.getText().contains("暂无")));
+            click(panel, "返回主菜单");
+            assertEquals(GamePhase.READY, game.getView().getPhase());
+            assertTrue(findButton(panel, "开始比赛").isEnabled());
+            return null;
+        });
+    }
 
     @Test
     public void finishesMatchFromMenuAndReadsHistoryWithNewGame() throws Exception {
@@ -67,6 +86,18 @@ public class GameFlowTest {
         assertEquals(result.getMatchWinner().orElseThrow(), saved.getWinner());
         assertEquals(result.getHumanWins(), saved.getHumanWins());
         assertEquals(result.getComputerWins(), saved.getComputerWins());
+
+        onSwingThread(() -> {
+            var menu = new GamePanel(reopened);
+            click(menu, "查看战绩");
+            assertNotNull(findVisible(menu, JTextArea.class, area -> area.getText().contains(expectedScore)));
+            click(menu, "返回主菜单");
+            click(menu, "开始比赛");
+            assertEquals(1, reopened.getView().getRoundNumber());
+            assertEquals(0, reopened.getView().getHumanWins());
+            assertEquals(0, reopened.getView().getComputerWins());
+            return null;
+        });
     }
 
     private static GameApi createGame(Path file) {

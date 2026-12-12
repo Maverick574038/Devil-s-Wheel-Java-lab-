@@ -60,6 +60,37 @@ public class FileRecordRepositoryTest {
     }
 
     @Test
+    public void rejectsContradictoryOrUnfinishedScoresOnReadAndWrite() throws IOException {
+        var file = temporary.getRoot().toPath().resolve("matches.tsv");
+        var repository = new FileRecordRepository(file);
+        repository.saveIfAbsent(record("valid"));
+        var original = Files.readAllLines(file);
+        int[][] invalid = {{2, -1}, {-1, 2}, {1, 2}, {2, 2}, {1, 0}, {3, 1}};
+        for (int[] score : invalid) {
+            var bad = new MatchRecord("bad", FINISHED, PlayerId.HUMAN, score[0], score[1]);
+            assertThrows(IOException.class, () -> repository.saveIfAbsent(bad));
+            assertEquals(original, Files.readAllLines(file));
+        }
+        var corrupted = List.of(original.get(0), "bad\t" + FINISHED + "\tCOMPUTER\t2\t1");
+        Files.write(file, corrupted);
+        var failure = assertThrows(IOException.class, repository::load);
+        assertTrue(failure.getMessage().contains("第 2 行的比分与胜者不符"));
+        assertThrows(IOException.class, () -> repository.saveIfAbsent(record("new")));
+        assertEquals(corrupted, Files.readAllLines(file));
+    }
+
+    @Test
+    public void acceptsAllFourFinalScores() throws IOException {
+        var file = temporary.getRoot().toPath().resolve("matches.tsv");
+        var repository = new FileRecordRepository(file);
+        for (int loser = 0; loser <= 1; loser++) {
+            repository.saveIfAbsent(new MatchRecord("h" + loser, FINISHED, PlayerId.HUMAN, 2, loser));
+            repository.saveIfAbsent(new MatchRecord("c" + loser, FINISHED, PlayerId.COMPUTER, loser, 2));
+        }
+        assertEquals(4, new FileRecordRepository(file).load().size());
+    }
+
+    @Test
     public void parallelRepositoryInstancesRetainBothRecords() throws Exception {
         var file = temporary.getRoot().toPath().resolve("matches.tsv");
         var pool = Executors.newFixedThreadPool(2);
