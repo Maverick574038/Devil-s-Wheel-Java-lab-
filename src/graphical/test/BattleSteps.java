@@ -1,8 +1,8 @@
-package demonroulette.ui;
+package com.team.buckshot.visual;
 
-import demonroulette.engine.GameApi;
-import demonroulette.engine.ItemType;
-import demonroulette.engine.Target;
+import com.team.buckshot.visual.UiModel.GameApi;
+import com.team.buckshot.visual.UiModel.ItemType;
+import com.team.buckshot.api.Target;
 
 /** 仅测试时使用面板自带的单步接口，避免等待每次动画。 */
 public final class BattleSteps {

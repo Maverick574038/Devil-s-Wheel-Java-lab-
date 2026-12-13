@@ -2,8 +2,8 @@ package com.team.buckshot.graphical;
 
 import com.team.buckshot.persistence.FileRecordRepository;
 import com.team.buckshot.ui.MatchResultPanel;
-import demonroulette.engine.ReferenceGameController;
-import demonroulette.ui.*;
+import java.util.Random;
+import com.team.buckshot.visual.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.nio.file.*;
@@ -90,7 +90,7 @@ public final class GraphicalSmoke {
         try {
             SwingUtilities.invokeAndWait(() -> {
                 UiTheme.install();
-                game = new RecordedGame(new ReferenceGameController(42L));
+                game = new RecordedGame(new CoreBridge(new Random(42L)));
                 frame = new GraphicalGame(game, records);
                 frame.setVisible(true);
             });

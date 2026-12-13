@@ -2,25 +2,21 @@ package com.team.buckshot.graphical;
 
 import com.team.buckshot.api.ItemType;
 import com.team.buckshot.api.MatchRecord;
-import com.team.buckshot.api.PlayerId;
 import com.team.buckshot.ui.MatchResultPanel;
-import demonroulette.engine.ActionResult;
-import demonroulette.engine.GameApi;
-import demonroulette.engine.Shell;
-import demonroulette.engine.Target;
-import demonroulette.engine.ViewState;
-import java.time.Instant;
+import com.team.buckshot.visual.UiModel.ActionResult;
+import com.team.buckshot.visual.UiModel.GameApi;
+import com.team.buckshot.visual.UiModel.Shell;
+import com.team.buckshot.api.Target;
+import com.team.buckshot.visual.UiModel.ViewState;
 import java.util.EnumMap;
-import java.util.UUID;
 
 /** 只观察图形版已接受的玩家操作，不改变对局规则和电脑决策。 */
 final class RecordedGame implements GameApi {
-    private final GameApi delegate;
+    private final CoreBridge delegate;
     private final EnumMap<ItemType, Integer> items = new EnumMap<>(ItemType.class);
     private int live, blank, damage;
-    private MatchRecord result;
 
-    RecordedGame(GameApi delegate) {
+    RecordedGame(CoreBridge delegate) {
         this.delegate = delegate;
     }
 
@@ -28,13 +24,12 @@ final class RecordedGame implements GameApi {
         delegate.startMatch();
         live = blank = damage = 0;
         items.clear();
-        result = null;
     }
 
     @Override public ViewState view() { return delegate.view(); }
     @Override public ActionResult nextRound() { return delegate.nextRound(); }
     @Override public ActionResult aiStep() { return delegate.aiStep(); }
-    @Override public boolean isItemUsable(demonroulette.engine.ItemType item) {
+    @Override public boolean isItemUsable(com.team.buckshot.visual.UiModel.ItemType item) {
         return delegate.isItemUsable(item);
     }
 
@@ -49,16 +44,10 @@ final class RecordedGame implements GameApi {
         return action;
     }
 
-    @Override public ActionResult useItem(demonroulette.engine.ItemType item) {
+    @Override public ActionResult useItem(com.team.buckshot.visual.UiModel.ItemType item) {
         ActionResult action = delegate.useItem(item);
         if (action.taken()) {
-            ItemType key = switch (item) {
-                case MAGNIFIER -> ItemType.MAGNIFIER;
-                case PILL -> ItemType.MEDICINE;
-                case EJECTOR -> ItemType.EJECTOR;
-                case ENHANCER -> ItemType.BOOSTER;
-            };
-            items.merge(key, 1, Integer::sum);
+            items.merge(CoreBridge.key(item), 1, Integer::sum);
         }
         return action;
     }
@@ -69,13 +58,6 @@ final class RecordedGame implements GameApi {
 
     // 同一场的回调和保存重试必须共用同一个编号。
     MatchRecord result() {
-        ViewState end = view();
-        if (!end.matchOver()) throw new IllegalStateException("比赛尚未结束");
-        if (result == null) {
-            result = new MatchRecord(UUID.randomUUID().toString(), Instant.now(),
-                    end.matchWinnerHuman() ? PlayerId.HUMAN : PlayerId.COMPUTER,
-                    end.humanScore(), end.aiScore());
-        }
-        return result;
+        return delegate.result();
     }
 }

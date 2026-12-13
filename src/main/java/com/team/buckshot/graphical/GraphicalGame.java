@@ -4,13 +4,12 @@ import com.team.buckshot.api.MatchRecord;
 import com.team.buckshot.api.RecordRepository;
 import com.team.buckshot.persistence.FileRecordRepository;
 import com.team.buckshot.ui.MatchResultPanel;
-import demonroulette.engine.ReferenceGameController;
-import demonroulette.ui.BattlePanel;
-import demonroulette.ui.MainMenuPanel;
-import demonroulette.ui.RulesPanel;
-import demonroulette.ui.UiAssets;
-import demonroulette.ui.UiTheme;
-import demonroulette.ui.component.RoundButton;
+import com.team.buckshot.visual.BattlePanel;
+import com.team.buckshot.visual.MainMenuPanel;
+import com.team.buckshot.visual.RulesPanel;
+import com.team.buckshot.visual.UiAssets;
+import com.team.buckshot.visual.UiTheme;
+import com.team.buckshot.visual.component.RoundButton;
 import java.awt.*;
 import java.awt.event.*;
 import java.nio.file.Path;
@@ -19,7 +18,7 @@ import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import javax.swing.*;
 
-/** 使用组员 JAR 的主菜单、规则和比赛面板，负责终局、历史和页面导航。 */
+/** 使用组员源码 的主菜单、规则和比赛面板，负责终局、历史和页面导航。 */
 public final class GraphicalGame extends JFrame {
     private final RecordedGame game;
     private final RecordRepository records;
@@ -33,7 +32,7 @@ public final class GraphicalGame extends JFrame {
         System.setProperty("swing.aatext", "true");
         SwingUtilities.invokeLater(() -> {
             UiTheme.install();
-            new GraphicalGame(new RecordedGame(new ReferenceGameController()),
+            new GraphicalGame(new RecordedGame(new CoreBridge(new java.util.Random())),
                     new FileRecordRepository(Path.of("data", "matches.tsv"))).setVisible(true);
         });
     }

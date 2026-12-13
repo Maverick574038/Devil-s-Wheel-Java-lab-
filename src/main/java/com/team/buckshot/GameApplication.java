@@ -16,6 +16,10 @@ public final class GameApplication {
     }
 
     public static void main(String[] args) {
+        if (!java.util.Arrays.asList(args).contains("--classic")) {
+            com.team.buckshot.graphical.GraphicalGame.main(args);
+            return;
+        }
         // Swing 组件在事件派发线程上创建，后续按钮和定时器也在该线程上更新对局。
         SwingUtilities.invokeLater(() -> {
             // 使用启动程序时的工作目录。下一次从同一目录启动时会读取同一个战绩文件。
