@@ -9,7 +9,6 @@ import com.team.buckshot.visual.MainMenuPanel;
 import com.team.buckshot.visual.RulesPanel;
 import com.team.buckshot.visual.UiAssets;
 import com.team.buckshot.visual.UiTheme;
-import com.team.buckshot.visual.component.RoundButton;
 import java.awt.*;
 import java.awt.event.*;
 import java.nio.file.Path;
@@ -47,16 +46,7 @@ public final class GraphicalGame extends JFrame {
         });
         battle.setOnBackToMenu(this::backToMenu);
         rules = new RulesPanel(this::backToMenu);
-        menu = new MainMenuPanel(this::start, () -> page(rules), this::exit);
-        // 原面板自行定位三个按钮，独立的战绩入口放在右上角。
-        var history = new RoundButton("历史战绩", RoundButton.Variant.GOLD);
-        history.addActionListener(e -> history());
-        menu.add(history);
-        menu.addComponentListener(new ComponentAdapter() {
-            @Override public void componentResized(ComponentEvent e) {
-                history.setBounds(menu.getWidth() - 224, 42, 154, 46);
-            }
-        });
+        menu = new MainMenuPanel(this::start, () -> page(rules), this::history, this::exit);
         setIconImage(UiAssets.shell(true, 64));
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {

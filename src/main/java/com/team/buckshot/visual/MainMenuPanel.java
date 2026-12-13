@@ -1,120 +1,178 @@
 package com.team.buckshot.visual;
 
-import com.team.buckshot.visual.component.RoundButton;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.LayoutManager;
-import java.awt.RadialGradientPaint;
-import java.awt.geom.AffineTransform;
-import java.awt.geom.Point2D;
-import java.awt.image.ImageObserver;
-import javax.swing.JPanel;
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 
+/** 封面只负责展示和导航，战绩读取与对局逻辑留在 GraphicalGame。 */
 public final class MainMenuPanel extends JPanel {
-   private static final int BUTTON_W = 300;
-   private static final int BUTTON_H = 56;
-   private static final int BUTTON_GAP = 16;
-   private static final int BUTTON_TOP = 348;
-   private final RoundButton startButton;
-   private final RoundButton rulesButton;
-   private final RoundButton exitButton;
+    private static final Color BG = new Color(0x0a0807);
+    private static final Color BAR_BG = new Color(0x0d0a08);
+    private static final Color IVORY = new Color(0xf5e9d3);
+    private static final Color GOLD = new Color(0xc9965c);
+    private static final Color LINE = new Color(0x4a3425);
+    private final BufferedImage art = loadArt();
 
-   public MainMenuPanel(Runnable var1, Runnable var2, Runnable var3) {
-      this.startButton = new RoundButton("开始游戏", RoundButton.Variant.GOLD);
-      this.rulesButton = new RoundButton("规则说明", RoundButton.Variant.PRIMARY);
-      this.exitButton = new RoundButton("退出游戏", RoundButton.Variant.GHOST);
-      this.setOpaque(false);
-      this.setLayout((LayoutManager)null);
-      this.startButton.addActionListener((var1x) -> var1.run());
-      this.rulesButton.addActionListener((var1x) -> var2.run());
-      this.exitButton.addActionListener((var1x) -> var3.run());
-      this.add(this.startButton);
-      this.add(this.rulesButton);
-      this.add(this.exitButton);
-   }
+    public MainMenuPanel(Runnable start, Runnable rules, Runnable exit) {
+        super(null);
+        setBackground(BG);
+        add(new Entry("开始游戏", start, true));
+        add(new Entry("规则说明", rules, false));
+        add(new Entry("退出游戏", exit, false));
+    }
 
-   public void doLayout() {
-      byte var1 = 76;
-      int var2 = 348;
+    public MainMenuPanel(Runnable start, Runnable rules, Runnable history, Runnable exit) {
+        super(null);
+        setBackground(BG);
+        add(new Entry("开始游戏", start, true));
+        add(new Entry("规则说明", rules, false));
+        add(new Entry("历史战绩", history, false));
+        add(new Entry("退出游戏", exit, false));
+    }
 
-      for(RoundButton var6 : new RoundButton[]{this.startButton, this.rulesButton, this.exitButton}) {
-         var6.setBounds(var1, var2, 300, 56);
-         var2 += 72;
-      }
+    private static BufferedImage loadArt() {
+        var url = MainMenuPanel.class.getResource("/images/visual/cover.png");
+        if (url == null) return null;
+        try {
+            return ImageIO.read(url);
+        } catch (IOException e) {
+            return null; // 资源损坏时仍能用深色底打开菜单。
+        }
+    }
 
-   }
+    private int footerHeight(int h) {
+        return Math.max(88, Math.min(116, (int) Math.round(h * 0.135)));
+    }
 
-   protected void paintComponent(Graphics var1) {
-      Graphics2D var2 = UiTheme.prepare((Graphics2D)var1.create());
-      int var3 = this.getWidth();
-      int var4 = this.getHeight();
-      var2.drawImage(UiAssets.background(var3, var4), 0, 0, (ImageObserver)null);
-      var2.setFont(UiTheme.font(1, 78.0F));
-      UiTheme.glowText(var2, "恶魔轮盘", 72, 200, var2.getFont(), new Color(16050144), 3);
-      var2.setFont(UiTheme.mono(19.0F));
-      var2.setColor(UiTheme.alpha(UiTheme.BLOOD_BRIGHT, 220));
-      this.drawSpaced(var2, "DEMON ROULETTE", 76, 244, 7.0F);
-      var2.setColor(UiTheme.alpha(UiTheme.BLOOD_BRIGHT, 120));
-      var2.fillRect(76, 268, 96, 3);
-      var2.setColor(UiTheme.alpha(UiTheme.LINE, 200));
-      var2.fillRect(180, 269, 560, 1);
-      var2.setFont(UiTheme.font(0, 14.5F));
-      var2.setColor(UiTheme.MUTED);
-      var2.drawString("回合制策略对战 · 三局两胜 · 生命值归零即输掉小局", 76, 306);
-      this.drawShellArt(var2, var3, var4);
-      var2.setFont(UiTheme.font(0, 12.5F));
-      var2.setColor(UiTheme.alpha(UiTheme.MUTED, 200));
-      var2.drawString("Java 课程分组项目 · 图形界面与交互展示模块", 76, var4 - 46);
-      var2.setFont(UiTheme.mono(11.5F));
-      var2.setColor(UiTheme.alpha(UiTheme.MUTED, 130));
-      var2.drawString("v1.0 · Swing / Java 2D", 76, var4 - 26);
-      var2.dispose();
-   }
+    @Override public void doLayout() {
+        int w = getWidth(), h = getHeight();
+        int count = getComponentCount();
+        if (count == 0 || w <= 0 || h <= 0) return;
 
-   private void drawShellArt(Graphics2D var1, int var2, int var3) {
-      int var4 = var2 - 300;
-      int var5 = (int)((double)var3 * 0.4);
-      var1.setPaint(new RadialGradientPaint(new Point2D.Float((float)var4, (float)var5), 300.0F, new float[]{0.0F, 1.0F}, new Color[]{UiTheme.alpha(new Color(9315356), 120), UiTheme.alpha(new Color(9315356), 0)}));
-      var1.fillOval(var4 - 300, var5 - 300, 600, 600);
-      AffineTransform var6 = var1.getTransform();
-      var1.rotate(Math.toRadians((double)-13.0F), (double)(var2 - 330), (double)var3 * 0.42);
-      var1.drawImage(UiAssets.shell(true, 260), var2 - 460, (int)((double)var3 * 0.42) - 130, (ImageObserver)null);
-      var1.setTransform(var6);
-      AffineTransform var7 = var1.getTransform();
-      var1.rotate(Math.toRadians((double)9.0F), (double)(var2 - 190), (double)var3 * 0.72);
-      var1.drawImage(UiAssets.shell(false, 120), var2 - 236, (int)((double)var3 * 0.72) - 60, (ImageObserver)null);
-      var1.setTransform(var7);
-      var1.setFont(UiTheme.font(0, 12.0F));
-      this.drawChip(var1, var2 - 474, (int)((double)var3 * 0.42) + 168, "LIVE · 实弹", UiTheme.LIVE);
-      this.drawChip(var1, var2 - 258, (int)((double)var3 * 0.72) + 76, "BLANK · 空弹", UiTheme.BLANK);
-   }
+        int barH = footerHeight(h);
+        int gap = Math.max(16, Math.min(28, w / 48));
+        int btnH = Math.max(46, Math.min(54, barH - 42));
+        int maxRowW = Math.min(w - 72, 980);
+        int btnW = Math.max(150, Math.min(220, (maxRowW - gap * (count - 1)) / count));
+        int totalW = btnW * count + gap * (count - 1);
+        int startX = (w - totalW) / 2;
+        int y = h - barH + (barH - btnH) / 2;
 
-   private void drawChip(Graphics2D var1, int var2, int var3, String var4, Color var5) {
-      var1.setFont(UiTheme.font(0, 12.0F));
-      FontMetrics var6 = var1.getFontMetrics();
-      int var7 = var6.stringWidth(var4) + 20;
-      byte var8 = 24;
-      var1.setColor(UiTheme.alpha(var5, 34));
-      var1.fillRoundRect(var2, var3, var7, var8, 12, 12);
-      var1.setColor(UiTheme.alpha(var5, 150));
-      var1.setStroke(new BasicStroke(1.0F));
-      var1.drawRoundRect(var2, var3, var7, var8, 12, 12);
-      var1.setColor(UiTheme.alpha(var5, 235));
-      var1.drawString(var4, var2 + 10, var3 + 16);
-   }
+        for (int i = 0; i < count; i++) {
+            getComponent(i).setBounds(startX + i * (btnW + gap), y, btnW, btnH);
+        }
+    }
 
-   private void drawSpaced(Graphics2D var1, String var2, int var3, int var4, float var5) {
-      float var6 = (float)var3;
+    @Override protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics);
+        var g = (Graphics2D) graphics.create();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-      for(int var7 = 0; var7 < var2.length(); ++var7) {
-         char var8 = var2.charAt(var7);
-         String var9 = String.valueOf(var8);
-         var1.drawString(var9, (int)var6, var4);
-         var6 += (float)var1.getFontMetrics().charWidth(var8) + var5;
-      }
+        int w = getWidth(), h = getHeight();
+        int barH = footerHeight(h);
+        int stageH = Math.max(1, h - barH);
 
-   }
+        g.setColor(BG);
+        g.fillRect(0, 0, w, h);
+
+        if (art != null) {
+            // 完整展示封面主视觉与标题，避免裁切或被菜单按钮遮挡。
+            double ratio = Math.min(w / (double) art.getWidth(), stageH / (double) art.getHeight());
+            int aw = (int) Math.round(art.getWidth() * ratio);
+            int ah = (int) Math.round(art.getHeight() * ratio);
+            int dx = (w - aw) / 2;
+            int dy = (stageH - ah) / 2;
+            g.drawImage(art, dx, dy, aw, ah, null);
+
+            // 封面边缘柔和融入暗色背景，消除硬边割裂感。
+            int edgeV = Math.max(20, ah / 14);
+            g.setPaint(new GradientPaint(0, dy, new Color(10, 8, 7, 175), 0, dy + edgeV, new Color(10, 8, 7, 0)));
+            g.fillRect(dx, dy, aw, edgeV);
+            g.setPaint(new GradientPaint(0, dy + ah - edgeV, new Color(10, 8, 7, 0), 0, dy + ah, new Color(10, 8, 7, 235)));
+            g.fillRect(dx, dy + ah - edgeV, aw, edgeV + 2);
+            if (dx > 0) {
+                int edgeH = Math.max(24, aw / 18);
+                g.setPaint(new GradientPaint(dx, 0, BG, dx + edgeH, 0, new Color(10, 8, 7, 0)));
+                g.fillRect(dx, dy, edgeH, ah);
+                g.setPaint(new GradientPaint(dx + aw - edgeH, 0, new Color(10, 8, 7, 0), dx + aw, 0, BG));
+                g.fillRect(dx + aw - edgeH, dy, edgeH, ah);
+            }
+        } else {
+            g.setColor(IVORY);
+            g.setFont(UiTheme.font(Font.BOLD, 68f));
+            var fm = g.getFontMetrics();
+            String title = "恶魔轮盘";
+            g.drawString(title, (w - fm.stringWidth(title)) / 2, stageH / 2);
+            g.setColor(GOLD);
+            g.setFont(new Font(Font.SERIF, Font.BOLD, 18));
+            var sfm = g.getFontMetrics();
+            String sub = "D E M O N   R O U L E T T E";
+            g.drawString(sub, (w - sfm.stringWidth(sub)) / 2, stageH / 2 + 40);
+        }
+
+        // 底部导航条
+        g.setColor(BAR_BG);
+        g.fillRect(0, stageH, w, barH);
+        g.setPaint(new LinearGradientPaint(0, stageH, w, stageH,
+                new float[]{0f, 0.15f, 0.5f, 0.85f, 1f},
+                new Color[]{new Color(74, 52, 37, 0), LINE, GOLD, LINE, new Color(74, 52, 37, 0)}));
+        g.fillRect(0, stageH, w, 1);
+
+        g.dispose();
+    }
+
+    /** 保留 Swing 的焦点、空格激活和无障碍名称，仅自绘按钮外观。 */
+    private static final class Entry extends JButton {
+        private final boolean primary;
+
+        Entry(String text, Runnable action, boolean primary) {
+            super(text);
+            this.primary = primary;
+            setOpaque(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setRolloverEnabled(true);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            addActionListener(e -> action.run());
+            getInputMap().put(KeyStroke.getKeyStroke("pressed ENTER"), "pressed");
+            getInputMap().put(KeyStroke.getKeyStroke("released ENTER"), "released");
+        }
+
+        @Override protected void paintComponent(Graphics graphics) {
+            var g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int w = getWidth(), h = getHeight(), cy = h / 2;
+            boolean active = getModel().isRollover() || isFocusOwner();
+            Color fill = primary ? new Color(active ? 0xb52b1b : 0x8f1e12)
+                                 : new Color(active ? 0x352116 : 0x17120e);
+            g.setColor(getModel().isPressed() ? fill.darker() : fill);
+            g.fillRect(0, 0, w, h);
+
+            g.setColor(active ? IVORY : primary ? GOLD : new Color(0x75573c));
+            g.drawRect(0, 0, w - 1, h - 1);
+            if (active) {
+                g.setColor(new Color(245, 233, 211, 140));
+                g.drawRect(3, 3, w - 7, h - 7);
+            }
+
+            g.setColor(primary || active ? IVORY : GOLD);
+            int iconX = 22;
+            g.fillPolygon(new int[]{iconX - 4, iconX, iconX + 4, iconX},
+                          new int[]{cy, cy - 5, cy, cy + 5}, 4);
+
+            g.setFont(UiTheme.font(Font.BOLD, Math.max(15f, h * 0.35f)));
+            var fm = g.getFontMetrics();
+            g.setColor(IVORY);
+            int textX = (w - fm.stringWidth(getText())) / 2 + 6;
+            g.drawString(getText(), textX, cy + (fm.getAscent() - fm.getDescent()) / 2);
+            g.dispose();
+        }
+    }
 }
