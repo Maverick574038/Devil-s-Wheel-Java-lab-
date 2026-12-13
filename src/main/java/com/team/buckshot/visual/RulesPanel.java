@@ -30,7 +30,7 @@ public final class RulesPanel extends JPanel {
       JLabel var3 = new JLabel("规则说明");
       var3.setFont(UiTheme.font(1, 30.0F));
       var3.setForeground(UiTheme.TEXT);
-      JLabel var4 = new JLabel("读懂这四条，就能直接开局");
+      JLabel var4 = new JLabel("读懂这六条，就能直接开局");
       var4.setFont(UiTheme.font(0, 13.0F));
       var4.setForeground(UiTheme.MUTED);
       JPanel var5 = new JPanel();
