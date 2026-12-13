@@ -1,6 +1,8 @@
 # 恶魔轮盘 Java 课程项目
 
-整合版使用 Java 17 和 Swing。程序入口为 `com.team.buckshot.GameApplication`，主菜单提供开始比赛、游戏规则、查看战绩和退出游戏。
+整合版使用 Java 17 和 Swing。程序入口为 `com.team.buckshot.GameApplication`，主菜单提供开始游戏、规则说明、历史战绩和退出游戏。
+
+默认启动整合图形版，使用主项目的规则、AI 和存档。旧界面可通过 `java -jar target/buckshot.jar --classic` 启动。已有旧版 target 目录时请先重新构建。
 
 ## 构建与运行
 
@@ -19,22 +21,30 @@ macOS 或 Linux 仅安装 JDK 时，可以在终端直接编译运行。
 ```sh
 mkdir -p target/classes
 find src/main/java -name '*.java' -exec javac --release 17 -encoding UTF-8 -d target/classes {} +
-java -cp target/classes com.team.buckshot.GameApplication
+java -cp target/classes:src/main/resources com.team.buckshot.GameApplication
 ```
 
 ## 游戏操作
 
-点击「开始比赛」后选择「射击自己」或「射击对手」。电脑会自动行动。每小局结束后点击「下一小局」，先赢两局的一方获胜。结算后可以重开或返回主菜单。
+点击「开始游戏」后选择「对自己开枪」或「对对手开枪」。电脑会自动行动。每小局结束后点击「继续下一局」，先赢两局的一方获胜。结算后可以重开或返回主菜单。
 
 每小局双方各有放大镜、药品、退弹器和增伤道具各一个。对局界面会显示当前可用的道具、双方的道具数量和增伤状态。放大镜结果仅显示给使用者。
 
-完成整场比赛后，战绩保存在运行目录的 `data/matches.tsv`。主菜单可查看已保存的战绩。保存失败时，结算页和主菜单会提供重试按钮，待保存战绩在本次运行中保留。
+完成整场比赛后，战绩保存在运行目录的 `data/matches.tsv`。主菜单可查看已保存的战绩。保存失败时，请在结算页重试。离开结算页时确认放弃会丢失未保存的战绩。
 
 战绩只接受 2∶0、2∶1、1∶2 和 0∶2，胜者须与比分一致。读取到异常记录时，界面会显示错误，原文件会保留。修复文件后，可以在退出前重试保存。
 
 ## 测试与验收
 
-运行 `mvn test` 可单独执行全部测试。2026 年 12 月 12 日在 macOS 上使用 Temurin 21，按 Java 17 目标编译并通过 JUnit 4.13 运行了 37 项测试。Swing 流程在无窗口模式下运行，Windows 脚本和桌面窗口仍需实机验证。
+运行 `mvn test` 可单独执行全部测试。新增 CoreBridgeTest 两项测试，覆盖道具、重新开赛、轮换先手和战绩编号。图形桌面可另行运行以下检查（macOS 或 Linux，使用临时战绩目录）。
+
+```sh
+mkdir -p target/gui-tests
+javac --release 17 -encoding UTF-8 -cp target/buckshot.jar -d target/gui-tests src/graphical/test/*.java
+java -cp target/buckshot.jar:target/gui-tests com.team.buckshot.graphical.GraphicalSmoke
+```
+
+以下为旧版验收记录。2026 年 12 月 12 日在 macOS 上使用 Temurin 21，按 Java 17 目标编译并通过 JUnit 4.13 运行了 37 项测试。Swing 流程在无窗口模式下运行，Windows 脚本和桌面窗口仍需实机验证。
 
 | 测试范围 | 通过数 |
 | --- | ---: |
@@ -48,11 +58,11 @@ java -cp target/classes com.team.buckshot.GameApplication
 组员使用同一提交，在有图形桌面的机器上按以下顺序验收：
 
 1. 在干净检出的项目目录运行 `mvn clean package`，确认规则、存档和 Swing 对局流程测试通过。
-2. 运行 `java -jar target/buckshot.jar`，从「游戏规则」返回主菜单。从主菜单开赛，使用至少一个道具，打到整场结算并核对比分。
-3. 退出程序，从同一目录重新启动。点「查看战绩」，核对刚结束的比赛与比分。工作目录决定读取哪个 `data/matches.tsv`。
+2. 运行 `java -jar target/buckshot.jar`，从「规则说明」返回主菜单。从主菜单开赛，使用至少一个道具，打到整场结算并核对比分。
+3. 退出程序，从同一目录重新启动。点「历史战绩」，核对刚结束的比赛与比分。工作目录决定读取哪个 `data/matches.tsv`。
 4. 将操作系统、JDK 版本、提交编号和验收结果记到项目记录中。遇到界面问题时附上截图和操作步骤。
 
-审核代码可以从 `GameApplication` 开始。界面动作由 `GamePanel` 传给 `GameController`，控制器更新状态后返回只读的 `GameView`。整场结束时，控制器通过 `FileRecordRepository` 保存战绩。
+审核代码可以从 `GameApplication` 开始。图形版使用 `visual` 包中的美化面板，`RecordedGame` 汇总玩家统计，`CoreBridge` 将操作交给 `GameController` 并转换只读快照。整场结束后 `GraphicalGame` 用后台线程保存控制器生成的战绩。独立版源码保留在 standalone-ui，修改正式界面请编辑 src/main/java 下的 visual 和 graphical 包。
 
 ## 公共接口
 

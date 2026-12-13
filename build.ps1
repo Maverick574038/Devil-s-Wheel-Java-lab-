@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+Set-Location -LiteralPath $PSScriptRoot
 
 $javac = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin\javac.exe' } else { 'javac' }
 $jarTool = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin\jar.exe' } else { 'jar' }
@@ -14,7 +14,7 @@ try {
     & $javac --release 17 -encoding UTF-8 -d $classes @files
     if ($LASTEXITCODE -ne 0) { throw '编译失败，请确认已安装 JDK 17 或更高版本。' }
 
-    & $jarTool --create --file $newJar --main-class com.team.buckshot.GameApplication -C $classes .
+    & $jarTool --create --file $newJar --main-class com.team.buckshot.GameApplication -C $classes . -C src/main/resources .
     if ($LASTEXITCODE -ne 0) { throw '打包失败。' }
     Move-Item -LiteralPath $newJar -Destination 'target\buckshot.jar' -Force
 } finally {
