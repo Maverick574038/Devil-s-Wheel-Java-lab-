@@ -36,6 +36,8 @@ java -cp target/classes:src/main/resources com.team.buckshot.GameApplication
 
 ## 测试与验收
 
+2026-12-14 在 Windows 本地图形整合版执行 `mvn -o "-Dai.matches=10000" test`，53 项通过，失败、错误、跳过均为 0。退弹器在同一组 10,000 场模拟中的使用次数由 0 增至 9,248。详见[电脑决策复验记录](docs/AI_RECORDS.md#退弹器复验)。
+
 运行 `mvn test` 可单独执行全部测试。新增 CoreBridgeTest 两项测试，覆盖道具、重新开赛、轮换先手和战绩编号。图形桌面可另行运行以下检查（macOS 或 Linux，使用临时战绩目录）。
 
 ```sh
