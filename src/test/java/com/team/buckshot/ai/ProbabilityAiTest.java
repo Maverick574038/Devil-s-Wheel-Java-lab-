@@ -55,6 +55,17 @@ public class ProbabilityAiTest {
     }
 
     @Test
+    public void ejectsOnlyWhenBlankMajorityIsUncertainWithoutBoost() {
+        var eject = GameAction.useItem(ItemType.EJECTOR);
+        var inspect = GameAction.useItem(ItemType.MAGNIFIER);
+        assertEquals(inspect, ai.decide(view(1, 2, null, false, SELF, OTHER, eject, inspect)));
+        assertEquals(eject, ai.decide(view(1, 2, null, false, SELF, OTHER, eject)));
+        assertEquals(SELF, ai.decide(view(0, 2, null, false, SELF, OTHER, eject)));
+        assertEquals(SELF, ai.decide(view(1, 2, BulletType.BLANK, false, SELF, OTHER, eject)));
+        assertEquals(OTHER, ai.decide(view(1, 1, null, false, SELF, OTHER, eject)));
+    }
+
+    @Test
     public void restrictsDecisionsToOfferedActions() {
         assertEquals(OTHER, ai.decide(view(1, 2, null, false, OTHER)));
         assertThrows(IllegalArgumentException.class, () -> ai.decide(view(1, 2, null, false)));
