@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>恶魔轮盘 · 在线试玩</title>
+<style>
+body{margin:0;background:#080605;overflow:hidden}
+iframe{position:fixed;left:50%;top:50%;border:none;transform:translate(-50%,-50%) scale(var(--scale));}
+</style>
+<iframe src="game.html" title="恶魔轮盘" width="1180" height="780"></iframe>
+<script>
+function fit(){
+  document.documentElement.style.setProperty('--scale',Math.min(innerWidth/1180,innerHeight/780,1.5));
+}
+fit();
+window.addEventListener('resize',fit);
+</script>
+</html>

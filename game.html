@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>恶魔轮盘 · 在线试玩</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080605;color:#f8ebd9;font:16px system-ui;overflow:hidden}
+main,#loading{position:fixed;inset:0;display:grid;place-items:center}
+#screen{position:absolute;left:50%;top:50%;width:1180px;height:780px;transform:translate(-50%,-50%) scale(var(--scale,1));touch-action:none}
+#loading{background:radial-gradient(ellipse at 50% 12%,#43291c,#160e0b 52%,#080605);text-align:center}
+h1{font:700 clamp(40px,8vw,86px) serif;letter-spacing:.13em;margin:0}
+p{color:#dbbc91;line-height:1.6}
+button{background:#912e20;color:white;border:1px solid #d58860;padding:.8rem 2rem;border-radius:5px;cursor:pointer;font:inherit}
+[hidden]{display:none!important}
+</style>
+<main><div id="screen"></div></main>
+<div id="loading"><section>
+<h1>恶魔轮盘</h1>
+<p id="status" role="status">正在加载浏览器运行环境…</p>
+<button hidden onclick="location.reload()">重新加载</button>
+</section></div>
+<script>
+const screenBox = document.querySelector('#screen');
+const overlay = document.querySelector('#loading');
+const message = document.querySelector('#status');
+function resize(){
+  screenBox.style.setProperty('--scale', Math.min(innerWidth/1180,innerHeight/780,1.5));
+}
+resize();
+window.addEventListener('resize',resize);
+function showRetry(text){
+  overlay.hidden=false;
+  message.textContent=text;
+  document.querySelector('button').hidden=false;
+}
+async function start(){
+  try {
+    await cheerpjInit({version:17, natives:{
+      Java_com_team_buckshot_graphical_WebGame_ready:()=>{overlay.hidden=true;}
+    }});
+    cheerpjCreateDisplay(1180,780,screenBox);
+    message.textContent='正在启动游戏，首次加载需要一些时间…';
+    const jar = new URL('game.jar',location.href);
+    const response = await fetch(jar);
+    if (!response.ok) throw new Error('游戏包加载失败');
+    cheerpOSAddStringFile('/str/game.jar',new Uint8Array(await response.arrayBuffer()));
+    const exitCode = await cheerpjRunJar('/str/game.jar');
+    showRetry(exitCode===0?'游戏已退出。':'游戏启动失败，请重新加载。');
+  } catch(e) {
+    console.error(e);
+    showRetry('加载失败，请检查网络后重试。');
+  }
+}
+const loader=document.createElement('script');
+loader.src='https://cjrtnc.leaningtech.com/5.0/loader.js';
+loader.onload=start;
+loader.onerror=()=>showRetry('无法连接 CheerpJ，请检查网络后重试。');
+document.head.appendChild(loader);
+</script>
+</html>
+
